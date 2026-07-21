@@ -1,0 +1,15 @@
+# Core graph + reasoning demo
+networkx==3.2.1
+matplotlib==3.9.4
+pyvis==0.3.2
+
+# Interactive dashboard (optional — only needed for `streamlit run app.py`)
+streamlit==1.50.0
+pandas==2.3.3
+
+# Tests
+pytest==8.4.2
+
+# Optional: real graph-grounded LLM answers (see aura/llm.py ClaudeAdapter).
+# Uncomment and set ANTHROPIC_API_KEY to enable; the demo runs fully without it.
+# anthropic>=0.40.0

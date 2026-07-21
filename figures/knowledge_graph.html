@@ -1,0 +1,163 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 750px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "WTW-001", "label": "WTW-001", "shape": "dot", "size": 16, "title": "Riverside Water Treatment Works\nType: Asset\nValid from: 2010-03-01"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "PS-A", "label": "PS-A", "shape": "dot", "size": 16, "title": "Pump Station A\nType: Asset\nValid from: 2010-06-01"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "P-101", "label": "P-101", "shape": "dot", "size": 16, "title": "High-Lift Pump P-101\nType: Asset\nValid from: 2016-01-15"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "P-102", "label": "P-102", "shape": "dot", "size": 16, "title": "High-Lift Pump P-102\nType: Asset\nValid from: 2016-01-15"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "V-201", "label": "V-201", "shape": "dot", "size": 16, "title": "Pressure Relief Valve V-201\nType: Asset\nValid from: 2016-02-01"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "F-1", "label": "F-1", "shape": "dot", "size": 16, "title": "Filtration Unit F-1\nType: Asset\nValid from: 2012-09-01"}, {"color": {"background": "#2563eb", "border": "#2563eb"}, "font": {"color": "#1e293b"}, "id": "M-301", "label": "M-301", "shape": "dot", "size": 16, "title": "Membrane Module M-301\nType: Asset\nValid from: 2019-04-01"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "SPEC-P101-v1", "label": "SPEC-P101-v1", "shape": "dot", "size": 16, "title": "Technical Specification \u2014 High-Lift Pump P-101 (Rev 1)\nType: Document\nValid from: 2016-01-15\nValid to: 2023-04-30\nrated_discharge_pressure=5.5; maximum_operating_pressure=5.5; rated_flow=120.0; pump_model=Grundfos Hs-200"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "SPEC-P101-v2", "label": "SPEC-P101-v2", "shape": "dot", "size": 16, "title": "Technical Specification \u2014 High-Lift Pump P-101 (Rev 2)\nType: Document\nValid from: 2023-05-01\nrated_discharge_pressure=6.0; maximum_operating_pressure=6.0; rated_flow=140.0; pump_model=Grundfos Hs-250"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "INSPECT-P101-2024", "label": "INSPECT-P101-2024", "shape": "dot", "size": 16, "title": "Condition Inspection Report \u2014 P-101 (Nov 2024)\nType: Document\nValid from: 2024-11-10\nbearing_vibration=4.2"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "PROC-STARTUP-PSA", "label": "PROC-STARTUP-PSA", "shape": "dot", "size": 16, "title": "Standard Operating Procedure \u2014 Pump Station A Cold Start\nType: Document\nValid from: 2018-07-01\nmaximum_operating_pressure=5.5"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "REG-FILING-2022", "label": "REG-FILING-2022", "shape": "dot", "size": 16, "title": "Regulatory Compliance Filing \u2014 Pump Station A (2022)\nType: Document\nValid from: 2022-03-01\nmaximum_operating_pressure=5.5"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "SPEC-V201", "label": "SPEC-V201", "shape": "dot", "size": 16, "title": "Technical Specification \u2014 Pressure Relief Valve V-201\nType: Document\nValid from: 2016-02-01\nmaximum_operating_pressure=6.5; relief_set_pressure=6.5"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "SPEC-M301", "label": "SPEC-M301", "shape": "dot", "size": 16, "title": "Technical Specification \u2014 Membrane Module M-301\nType: Document\nValid from: 2019-04-01\ntransmembrane_pressure_limit=2.1"}, {"color": {"background": "#16a34a", "border": "#16a34a"}, "font": {"color": "#1e293b"}, "id": "PROC-BACKWASH-F1", "label": "PROC-BACKWASH-F1", "shape": "dot", "size": 16, "title": "Standard Operating Procedure \u2014 Filtration Unit F-1 Backwash\nType: Document\nValid from: 2020-01-01"}, {"color": {"background": "#ea580c", "border": "#ea580c"}, "font": {"color": "#1e293b"}, "id": "MAINT-P101-2019", "label": "MAINT-P101-2019", "shape": "dot", "size": 16, "title": "P-101 Bearing Replacement\nType: MaintenanceEvent\nValid from: 2019-06-12"}, {"color": {"background": "#ea580c", "border": "#ea580c"}, "font": {"color": "#1e293b"}, "id": "MAINT-P101-2023", "label": "MAINT-P101-2023", "shape": "dot", "size": 16, "title": "P-101 Pump Upgrade (HS-200 -\u003e HS-250)\nType: MaintenanceEvent\nValid from: 2023-05-01"}, {"color": {"background": "#ea580c", "border": "#ea580c"}, "font": {"color": "#1e293b"}, "id": "MAINT-M301-2024", "label": "MAINT-M301-2024", "shape": "dot", "size": 16, "title": "M-301 Chemical Clean\nType: MaintenanceEvent\nValid from: 2024-02-18"}, {"color": {"background": "#0891b2", "border": "#0891b2"}, "font": {"color": "#1e293b"}, "id": "TELE-P101-PRESS", "label": "TELE-P101-PRESS", "shape": "dot", "size": 16, "title": "discharge_pressure = 6.3 bar\nType: Telemetry\nValid from: 2025-06-30"}, {"color": {"background": "#0891b2", "border": "#0891b2"}, "font": {"color": "#1e293b"}, "id": "TELE-P101-VIB", "label": "TELE-P101-VIB", "shape": "dot", "size": 16, "title": "bearing_vibration = 4.2 mm/s\nType: Telemetry\nValid from: 2025-06-30"}, {"color": {"background": "#0891b2", "border": "#0891b2"}, "font": {"color": "#1e293b"}, "id": "TELE-M301-TMP", "label": "TELE-M301-TMP", "shape": "dot", "size": 16, "title": "transmembrane_pressure = 1.8 bar\nType: Telemetry\nValid from: 2025-06-30"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "PS-A", "label": "PART_OF", "to": "WTW-001"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "P-101", "label": "PART_OF", "to": "PS-A"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "P-102", "label": "PART_OF", "to": "PS-A"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "V-201", "label": "PART_OF", "to": "PS-A"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "F-1", "label": "PART_OF", "to": "WTW-001"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "M-301", "label": "PART_OF", "to": "F-1"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "SPEC-P101-v1", "label": "DESCRIBES", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "SPEC-P101-v2", "label": "DESCRIBES", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "SPEC-P101-v2", "label": "SUPERSEDES", "to": "SPEC-P101-v1"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "INSPECT-P101-2024", "label": "DESCRIBES", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "PROC-STARTUP-PSA", "label": "DESCRIBES", "to": "PS-A"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "PROC-STARTUP-PSA", "label": "DEPENDS_ON", "to": "SPEC-P101-v1"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "REG-FILING-2022", "label": "DESCRIBES", "to": "PS-A"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "REG-FILING-2022", "label": "DEPENDS_ON", "to": "SPEC-P101-v1"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "SPEC-V201", "label": "DESCRIBES", "to": "V-201"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "SPEC-M301", "label": "DESCRIBES", "to": "M-301"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "PROC-BACKWASH-F1", "label": "DESCRIBES", "to": "F-1"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "PROC-BACKWASH-F1", "label": "DEPENDS_ON", "to": "SPEC-M301"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "MAINT-P101-2019", "label": "PERFORMED_ON", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "MAINT-P101-2023", "label": "PERFORMED_ON", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "MAINT-P101-2023", "label": "DOCUMENTED_BY", "to": "SPEC-P101-v2"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "MAINT-M301-2024", "label": "PERFORMED_ON", "to": "M-301"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "TELE-P101-PRESS", "label": "MEASURES", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "TELE-P101-VIB", "label": "MEASURES", "to": "P-101"}, {"arrows": "to", "color": "#94a3b8", "font": {"size": 9}, "from": "TELE-M301-TMP", "label": "MEASURES", "to": "M-301"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "barnesHut": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.3,
+            "damping": 0.09,
+            "gravitationalConstant": -8000,
+            "springConstant": 0.001,
+            "springLength": 120
+        },
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
