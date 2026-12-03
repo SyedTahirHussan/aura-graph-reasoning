@@ -1,0 +1,14 @@
+[
+  {"id":"current-pressure","question":"What is the current rated discharge pressure of P-101?","expected":{"text":"6.0 bar","source":"SPEC-P101-v2"}},
+  {"id":"last-day-rev1","question":"What was the rated discharge pressure of P-101 as of 2023-04-30?","expected":{"text":"5.5 bar","source":"SPEC-P101-v1"}},
+  {"id":"first-day-rev2","question":"What was the rated discharge pressure of P-101 as of 2023-05-01?","expected":{"text":"6.0 bar","source":"SPEC-P101-v2"}},
+  {"id":"historical-model","question":"What was the pump model of P-101 as of 2022-12-31?","expected":{"text":"Grundfos HS-200","source":"SPEC-P101-v1"}},
+  {"id":"current-flow","question":"What is the rated flow of P-101?","expected":{"text":"140.0 m3/h","source":"SPEC-P101-v2"}},
+  {"id":"valve-field","question":"What is the maximum operating pressure of V-201?","expected":{"text":"6.5 bar","source":"SPEC-V201"}},
+  {"id":"inspection","question":"What bearing vibration was recorded for P-101?","expected":{"text":"4.2 mm/s","source":"INSPECT-P101-2024"}},
+  {"id":"different-id","question":"What is the rated discharge pressure of P-1010?","expected":null},
+  {"id":"missing-spec","question":"What is the rated discharge pressure of P-102?","expected":null},
+  {"id":"before-records","question":"What was the rated discharge pressure of P-101 as of 2015-12-31?","expected":null},
+  {"id":"invalid-date","question":"What was the rated discharge pressure of P-101 as of 2023-02-30?","expected":null},
+  {"id":"two-assets","question":"What is the rated flow of P-101 and P-102?","expected":null}
+]

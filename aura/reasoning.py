@@ -63,6 +63,17 @@ _INTENTS = [
     ("spec", r"\b(pressure|model|flow|rated|spec|specification|maximum|vibration|value)"),
 ]
 
+# Specific pressure fields must precede the generic word "pressure".
+_SPEC_FIELDS = (
+    ("transmembrane_pressure_limit", r"\btransmembrane\s+pressure\b"),
+    ("relief_set_pressure", r"\b(?:relief\s+)?set\s+pressure\b"),
+    ("maximum_operating_pressure", r"\bmax(?:imum)?(?:\s+operating)?\s+pressure\b"),
+    ("pump_model", r"\bmodel\b"),
+    ("rated_discharge_pressure", r"\bpressure\b"),
+    ("rated_flow", r"\bflow\b"),
+    ("bearing_vibration", r"\bvibration\b"),
+)
+
 
 def classify(question: str) -> str:
     q = question.lower()
@@ -98,8 +109,8 @@ class ReasoningEngine:
         for key in sorted(self._alias, key=len, reverse=True):
             if len(key) < 3:
                 continue
-            if key in q and self._alias[key] not in hits:
-                # avoid substring collisions like matching "p-101" inside id
+            pattern = r"(?<![\w-])" + re.escape(key) + r"(?![\w-])"
+            if re.search(pattern, q) and self._alias[key] not in hits:
                 hits.append(self._alias[key])
         # keep only assets for most intents; documents matched by explicit id
         return hits
@@ -114,6 +125,18 @@ class ReasoningEngine:
     def answer(self, question: str) -> Answer:
         intent = classify(question)
         entities = self.resolve_entities(question)
+        date_parts = re.split(r"\bas\s+of\b", question, flags=re.I)
+        if len(date_parts) > 1:
+            if intent != "spec":
+                return Answer(question, intent, "Date-specific lookup is available for specifications only.")
+            token = re.match(r"\s+(\d{4}-\d{2}-\d{2})(?=$|[\s,?;.!])", date_parts[1])
+            if len(date_parts) != 2 or not token:
+                return Answer(question, intent, "Please give one date in the form 'as of YYYY-MM-DD'.")
+            try:
+                as_of = date.fromisoformat(token.group(1))
+            except ValueError:
+                return Answer(question, intent, "Please give a valid calendar date in the form 'as of YYYY-MM-DD'.")
+            return self._answer_spec(question, entities, intent, as_of=as_of)
         handler = {
             "spec": self._answer_spec,
             "maintenance": self._answer_maintenance,
@@ -154,7 +177,9 @@ class ReasoningEngine:
         }
 
     # ------------------------------------------------------------- spec Q --
-    def _answer_spec(self, question, entities, intent) -> Answer:
+    def _answer_spec(self, question, entities, intent, as_of: Optional[date] = None) -> Answer:
+        if sum(self.g.node(e).type == NodeType.ASSET for e in entities) > 1:
+            return Answer(question, intent, "Please ask about one asset at a time.")
         asset = self._first_asset(entities)
         ctx = GroundedContext()
         nodes: list[str] = []
@@ -166,23 +191,15 @@ class ReasoningEngine:
         nodes.append(asset)
         asset_node = self.g.node(asset)
         # find the current (non-superseded) spec describing this asset
-        docs = self.g.documents_for_asset(asset, as_of=date.today())
+        on = as_of or date.today()
+        intro = f"As of {on}, the" if as_of else "The current"
+        docs = self.g.documents_for_asset(asset, as_of=on)
         current_specs = [
             d for d in docs
-            if d.attrs.get("kind") == "specification" and not self.g.is_superseded(d.id)
+            if d.attrs.get("kind") == "specification" and d.is_current(on)
+            and not self.g.in_edges(d.id, EdgeType.SUPERSEDES, as_of=on)
         ]
-        q = question.lower()
-        wanted = None
-        for field_name, keyword in [
-            ("pump_model", "model"),
-            ("rated_discharge_pressure", "pressure"),
-            ("maximum_operating_pressure", "maximum"),
-            ("rated_flow", "flow"),
-            ("bearing_vibration", "vibration"),
-        ]:
-            if keyword in q:
-                wanted = field_name
-                break
+        wanted = next((name for name, pattern in _SPEC_FIELDS if re.search(pattern, question, re.I)), None)
 
         answered = False
         for spec in current_specs:
@@ -193,7 +210,7 @@ class ReasoningEngine:
                 val, unit = fields[wanted]
                 unit = f" {unit}" if unit else ""
                 ctx.facts.append(
-                    f"The current {wanted.replace('_', ' ')} of "
+                    f"{intro} {wanted.replace('_', ' ')} of "
                     f"{asset_node.label} is {val}{unit}."
                 )
                 ctx.citations.append(self._cite(spec.id))
@@ -205,7 +222,7 @@ class ReasoningEngine:
                     for k, v in fields.items()
                 )
                 ctx.facts.append(
-                    f"Current specification for {asset_node.label} ({spec.id}): "
+                    f"{intro} specification for {asset_node.label} ({spec.id}): "
                     f"{summary}."
                 )
                 ctx.citations.append(self._cite(spec.id))
@@ -216,7 +233,7 @@ class ReasoningEngine:
         # retired predecessor's own DESCRIBES edge is already expired and would
         # otherwise be filtered out of `docs`.
         for spec in current_specs:
-            for old in self.g.neighbours(spec.id, EdgeType.SUPERSEDES, "out"):
+            for old in self.g.neighbours(spec.id, EdgeType.SUPERSEDES, "out", as_of=on):
                 nodes.append(old.id)
                 edges.append((spec.id, old.id, EdgeType.SUPERSEDES.value))
                 ctx.temporal_notes.append(
@@ -226,9 +243,9 @@ class ReasoningEngine:
 
         # vibration lives in inspection reports, not specs
         if wanted == "bearing_vibration" and not answered:
-            for d in docs:
+            for d in sorted(docs, key=lambda doc: doc.valid_from, reverse=True):
                 f = d.attrs.get("fields", {})
-                if "bearing_vibration" in f:
+                if d.attrs.get("kind") == "inspection_report" and d.is_current(on) and "bearing_vibration" in f:
                     nodes.append(d.id)
                     edges.append((d.id, asset, EdgeType.DESCRIBES.value))
                     val, unit = f["bearing_vibration"]
@@ -238,11 +255,12 @@ class ReasoningEngine:
                     )
                     ctx.citations.append(self._cite(d.id))
                     answered = True
+                    break
 
         if not answered:
             ctx.facts.append(
-                f"No current specification field matched your question for "
-                f"{asset_node.label}."
+                f"No matching specification or inspection field was found for "
+                f"{asset_node.label} on {on}."
             )
         return self._render(question, intent, ctx, nodes, edges)
 

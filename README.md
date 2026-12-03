@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-blue">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-14%20passing-brightgreen">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-pytest-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%20(no%20API%20key)-success">
 </p>
@@ -124,6 +124,9 @@ maintenance ↔ specification disconnection the research targets.
 
 ## Quick start
 
+For a reproducible utility pilot, see the [document lookup and acceptance guide](docs/pilot.md).
+It includes dated questions, reference answers, an offline evaluation command and a handover checklist for another organization.
+
 ```bash
 git clone https://github.com/SyedTahirHussan/aura-graph-reasoning.git
 cd aura-graph-reasoning
@@ -135,6 +138,10 @@ python demo.py
 
 # ask your own question
 python demo.py "is the startup procedure for Pump Station A current?"
+
+# look up the revision in effect on an earlier date, entirely on this machine
+python demo.py --offline "What was the rated discharge pressure of P-101 as of 2023-04-30?"
+python -m aura.evaluate
 
 # 2) Interactive dashboard (ask questions, see the grounded subgraph live)
 streamlit run app.py
@@ -219,7 +226,7 @@ aura/
   visualize.py     figures + interactive graph HTML
 app.py             Streamlit dashboard
 demo.py            command-line walkthrough
-tests/             14 pytest tests
+tests/             reasoning and pilot regression tests
 docs/specs/        design specification
 figures/           generated visuals
 ```

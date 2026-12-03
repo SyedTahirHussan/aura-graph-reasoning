@@ -80,6 +80,7 @@ tab_ask, tab_graph, tab_audit = st.tabs(
 # --------------------------------------------------------------------------- #
 EXAMPLES = [
     "What is the current rated discharge pressure of pump P-101?",
+    "What was the rated discharge pressure of P-101 as of 2023-04-30?",
     "What maintenance has been performed on P-101?",
     "Which documents are affected if I change pump P-101?",
     "Is the startup procedure for Pump Station A current?",

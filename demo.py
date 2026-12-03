@@ -13,16 +13,17 @@ consistency audit.
 
 from __future__ import annotations
 
-import sys
+import argparse
 import textwrap
 
 from aura.consistency import run_all_checks
 from aura.ingest import build_graph
-from aura.llm import default_adapter
+from aura.llm import TemplateAdapter, default_adapter
 from aura.reasoning import ReasoningEngine
 
 WALKTHROUGH = [
     "What is the current rated discharge pressure of pump P-101?",
+    "What was the rated discharge pressure of P-101 as of 2023-04-30?",
     "What maintenance has been performed on P-101?",
     "Which documents are affected if I change pump P-101?",
     "Is the startup procedure for Pump Station A current?",
@@ -66,8 +67,12 @@ def show(engine: ReasoningEngine, question: str) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="Use the local template even when an API key is set.")
+    parser.add_argument("question", nargs="*", help="An English question; omit it for the walkthrough.")
+    args = parser.parse_args()
     graph = build_graph()
-    engine = ReasoningEngine(graph, adapter=default_adapter())
+    engine = ReasoningEngine(graph, adapter=TemplateAdapter() if args.offline else default_adapter())
 
     print(f"{BOLD}AURA — Asset-document Unified Reasoning Architecture{RST}")
     print(f"{GREY}Graph-grounded reasoning over a utility asset-document network{RST}")
@@ -76,8 +81,8 @@ def main() -> None:
           f"— {stats['nodes_by_type']}{RST}")
     print(f"{GREY}Reasoning adapter: {engine.adapter.name}{RST}")
 
-    if len(sys.argv) > 1:
-        show(engine, " ".join(sys.argv[1:]))
+    if args.question:
+        show(engine, " ".join(args.question))
         return
 
     for q in WALKTHROUGH:
