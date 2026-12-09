@@ -34,9 +34,6 @@ knowledge graph**, then reason over it — with **explicit provenance and tempor
 validity** on every answer, and **automatic detection** of the moment documentation
 stops reflecting reality.
 
-> Built by **Syed Tahir Hussan** as a concrete demonstrator for the ARIA PhD programme
-> (Prof. Gregory O'Hare, School of Computer Science & Statistics, TCD).
-
 ---
 
 ## The core contribution — mapped 1:1 to code
@@ -231,10 +228,6 @@ figures/           generated visuals
 **Syed Tahir Hussan** — AI/ML/DL researcher · MSc Software Engineering (Riphah
 International University, CGPA 3.85), graduate coursework in *Generative AI & LLMs*,
 *Machine Learning*, and *Research Issues in AI*.
-
-Prepared as a research demonstrator for the ARIA *Graph-based Reasoning in AI* PhD
-programme.
-[Programme brief](https://www.tcd.ie/media/tcd/scss/pdfs/Graph-PhD-ARIA-AI-Research-In-Action-Revised.pdf)
 
 ## License
 
